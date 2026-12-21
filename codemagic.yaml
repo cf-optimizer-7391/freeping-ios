@@ -1,5 +1,5 @@
-# FreePing v1.0 — Codemagic 未签名 IPA（巨魔 TrollStore 安装，交付优先路线）
-# 用法：仓库根目录放本文件 + freeping-ios-v1.0.zip
+# FreePing v1.1 — Codemagic 未签名 IPA（巨魔 TrollStore 安装，交付优先路线）
+# 用法：仓库根目录放本文件 + freeping-ios-v1.1.zip
 workflows:
   freeping:
     name: FreePing unsigned IPA
@@ -10,8 +10,8 @@ workflows:
       - name: Unzip source
         script: |
           set -e
-          ls -lh freeping-ios-v1.0.zip
-          unzip -o freeping-ios-v1.0.zip
+          ls -lh freeping-ios-v1.1.zip
+          unzip -o freeping-ios-v1.1.zip
           chmod -R u+rwX FreePingTroll FreePingTroll.xcodeproj || true
           ls FreePingTroll.xcodeproj
       - name: Build .app (unsigned)
