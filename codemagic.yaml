@@ -1,0 +1,51 @@
+# FreePing v1.0 — Codemagic 未签名 IPA（巨魔 TrollStore 安装，交付优先路线）
+# 用法：仓库根目录放本文件 + freeping-ios-v1.0.zip
+workflows:
+  freeping:
+    name: FreePing unsigned IPA
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Unzip source
+        script: |
+          set -e
+          ls -lh freeping-ios-v1.0.zip
+          unzip -o freeping-ios-v1.0.zip
+          chmod -R u+rwX FreePingTroll FreePingTroll.xcodeproj || true
+          ls FreePingTroll.xcodeproj
+      - name: Build .app (unsigned)
+        script: |
+          set -e
+          xcodebuild -project FreePingTroll.xcodeproj \
+            -scheme FreePingTroll \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+          ls -R build/Build/Products/Release-iphoneos/
+      - name: Pack unsigned IPA
+        script: |
+          set -e
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "APP=$APP"
+          test -n "$APP"
+          rm -rf Payload FreePingTroll-trollstore.ipa
+          mkdir Payload
+          cp -r "$APP" Payload/
+          chmod -R u+rwX Payload || true
+          if command -v ldid >/dev/null 2>&1; then
+            echo "ldid found, fake-signing with entitlements.plist"
+            ldid -Sentitlements.plist Payload/FreePingTroll.app/FreePingTroll || echo "ldid failed, continue unsigned (TrollStore can still install)"
+          else
+            echo "ldid not available on this builder, pack unsigned IPA (TrollStore can still install)"
+          fi
+          zip -r FreePingTroll-trollstore.ipa Payload
+          ls -lh FreePingTroll-trollstore.ipa
+    artifacts:
+      - FreePingTroll-trollstore.ipa
